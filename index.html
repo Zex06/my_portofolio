@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Zex Portfolio</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+  
+  /* Image Background */
+  .image-background {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
+  }
+  
+  .image-background img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    position: absolute;
+  }
+  
+  .content-overlay {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    background: rgba(0, 0, 0, 0.6);
+    padding-bottom: 40px;
+  }
+  
+  body {
+    color: #fff;
+    transition: color 0.3s ease;
+    overflow-x: hidden;
+  }
+  
+  header {
+    background: rgba(0,0,0,0.7);
+    padding: 12px 18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:sticky;
+    top:0;
+    z-index:20;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  header h1 { font-size:1.2rem; color: #fff; }
+  
+  .nav-links { display:flex; gap:10px; align-items:center; }
+  .nav-links a {
+    background: rgba(255,255,255,0.06);
+    color: #fff;
+    padding:10px 14px;
+    border-radius:10px;
+    text-decoration:none;
+    cursor:pointer;
+    font-weight:600;
+    transition: background 0.3s ease, color 0.3s ease;
+  }
+  .nav-links a.active, .nav-links a:hover { background: gold; color: #111; }
+
+  .container {
+    max-width:980px;
+    margin:18px auto;
+    padding:12px;
+  }
+
+  .section {
+    padding:22px;
+    min-height: calc(100vh - 120px);
+    display:none;
+    backdrop-filter: blur(6px);
+    background: rgba(0,0,0,0.45);
+    border-radius:12px;
+    margin-bottom:18px;
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeIn 0.5s ease forwards;
+  }
+  
+  @keyframes fadeIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  .section.active { 
+    display:block;
+    animation: fadeIn 0.5s ease forwards;
+  }
+
+  /* About */
+  .about-center { text-align:center; padding-top:8px; }
+  .profile-img {
+    width:150px; height:150px; object-fit:cover; border-radius:50%;
+    border:3px solid gold; display:block; margin:0 auto 12px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.4);
+    animation: pulse 2s infinite;
+  }
+  
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7); }
+    70% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+  }
+  
+  .about-center h2 { font-size:1.8rem; margin-bottom:8px; color: #fff; }
+  .about-center p { max-width:700px; margin: 0 auto; font-style:italic; line-height:1.6; color: rgba(255,255,255,0.95); }
+
+  /* NEW: Centered section title */
+  .section-title-centered {
+    margin-top: 28px;
+    font-size: 1.5rem;
+    margin-bottom: 20px;
+    text-align: center;
+    color: gold;
+    position: relative;
+    padding-bottom: 10px;
+  }
+  
+  .section-title-centered::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 3px;
+    background: gold;
+    border-radius: 3px;
+  }
+
+  /* Inspirations Slider */
+  .inspirations-slider {
+    position: relative;
+    margin: 30px auto;
+    max-width: 800px;
+    overflow: hidden;
+    height: 380px;
+  }
+  
+  .inspirations-container {
+    display: flex;
+    transition: transform 0.5s ease;
+  }
+  
+  .inspiration-card {
+    min-width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    text-align: center;
+    background: rgba(255,255,255,0.06);
+    border-radius: 12px;
+    border: 1px solid rgba(255,215,0,0.2);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+  }
+  
+  .section.active .inspiration-card {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .inspiration-card img {
+    width:120px; 
+    height:120px; 
+    object-fit:cover; 
+    border-radius:50%;
+    border:3px solid gold; 
+    margin: 0 auto 15px;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+  
+  .inspiration-card:hover img {
+    transform: scale(1.1);
+  }
+  
+  .inspiration-card b {
+    display:block; 
+    font-size:1.2rem; 
+    margin-bottom:10px; 
+    color: gold;
+  }
+  
+  .inspiration-card p {
+    margin:0; 
+    line-height:1.5; 
+    color: rgba(255,255,255,0.95);
+  }
+  
+  .inspiration-card .quote-translation {
+    margin-top: 8px;
+    color: rgba(255,255,255,0.7);
+    font-style: italic;
+    font-size: 0.9rem;
+  }
+  
+  .slider-nav {
+    display: flex;
+    justify-content: center;
+    margin-top: 20px;
+    gap: 10px;
+  }
+  
+  .slider-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: background 0.3s ease;
+  }
+  
+  .slider-dot.active {
+    background: gold;
+  }
+
+  /* Skills */
+  .skills-container { 
+    display:grid; 
+    grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); 
+    gap:16px; 
+    margin-top:10px; 
+  }
+  
+  .skill-card { 
+    background: rgba(255,255,255,0.06); 
+    padding:14px; 
+    border-radius:12px; 
+    text-align:center;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.5s ease;
+  }
+  
+  .section.active .skill-card {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .section.active .skill-card:nth-child(1) { transition-delay: 0.2s; }
+  .section.active .skill-card:nth-child(2) { transition-delay: 0.4s; }
+  .section.active .skill-card:nth-child(3) { transition-delay: 0.6s; }
+  
+  .skill-card:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 10px 20px rgba(255,215,0,0.2);
+  }
+  
+  .skill-card img { 
+    width:80px; 
+    height:80px; 
+    margin-bottom:10px; 
+    transition: transform 0.3s ease;
+  }
+  
+  .skill-card:hover img {
+    transform: rotate(10deg) scale(1.1);
+  }
+  
+  .skill-card h3 { color: gold; margin-bottom:6px; }
+  .skill-card p { font-size:0.95rem; color: rgba(255,255,255,0.95); }
+
+  /* Projects Section */
+  .projects-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-top: 20px;
+  }
+  
+  .project-card {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  
+  .section.active .project-card {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .section.active .project-card:nth-child(1) { transition-delay: 0.2s; }
+  .section.active .project-card:nth-child(2) { transition-delay: 0.4s; }
+  .section.active .project-card:nth-child(3) { transition-delay: 0.6s; }
+  
+  .project-card:hover {
+    transform: translateY(-5px) !important;
+    box-shadow: 0 10px 25px rgba(255, 215, 0, 0.2);
+    border-color: gold;
+  }
+  
+  .project-image {
+    height: 180px;
+    overflow: hidden;
+  }
+  
+  .project-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+  
+  .project-card:hover .project-image img {
+    transform: scale(1.05);
+  }
+  
+  .project-content {
+    padding: 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  
+  .project-title {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: gold;
+  }
+  
+  .project-description {
+    margin-bottom: 15px;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.9);
+  }
+  
+  .project-status {
+    margin-top: auto;
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  
+  .status-finished {
+    background: rgba(0, 200, 83, 0.2);
+    color: #00c853;
+  }
+  
+  .status-inprogress {
+    background: rgba(255, 171, 0, 0.2);
+    color: #ffab00;
+  }
+  
+  .project-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 15px;
+  }
+  
+  .project-skill {
+    background: rgba(255, 215, 0, 0.15);
+    color: gold;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+  }
+
+  /* Contact Section */
+  .contact-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+  
+  .contact-header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+  
+  .contact-header h2 {
+    font-size: 2rem;
+    margin-bottom: 8px;
+    color: gold;
+  }
+  
+  .contact-header p {
+    font-size: 1.1rem;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+    color: rgba(255,255,255,0.95);
+  }
+  
+  .contact-methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    width: 100%;
+  }
+  
+  .contact-card {
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 215, 0, 0.2);
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  
+  .section.active .contact-card {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .section.active .contact-card:nth-child(1) { transition-delay: 0.2s; }
+  .section.active .contact-card:nth-child(2) { transition-delay: 0.4s; }
+  .section.active .contact-card:nth-child(3) { transition-delay: 0.6s; }
+  .section.active .contact-card:nth-child(4) { transition-delay: 0.8s; }
+  
+  .contact-card:hover {
+    transform: translateY(-5px) !important;
+    background: rgba(255, 215, 0, 0.15);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+  }
+  
+  .contact-icon {
+    font-size: 2.5rem;
+    margin-bottom: 15px;
+    color: gold;
+  }
+  
+  .contact-card h3 {
+    font-size: 1.2rem;
+    margin-bottom: 10px;
+    color: #fff;
+  }
+  
+  .contact-card a, .contact-card p {
+    color: #fff;
+    text-decoration: none;
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+  }
+  
+  .contact-card a:hover {
+    background: gold;
+    color: #111;
+  }
+  
+  .contact-form {
+    width: 100%;
+    max-width: 600px;
+    margin-top: 30px;
+  }
+  
+  .form-group {
+    margin-bottom: 20px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.5s ease;
+  }
+  
+  .section.active .form-group {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .section.active .form-group:nth-child(1) { transition-delay: 1.0s; }
+  .section.active .form-group:nth-child(2) { transition-delay: 1.2s; }
+  .section.active .form-group:nth-child(3) { transition-delay: 1.4s; }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #fff;
+  }
+  
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 8px;
+    border: none;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 1rem;
+  }
+  
+  .form-group textarea {
+    min-height: 120px;
+    resize: vertical;
+  }
+  
+  .submit-btn {
+    background: gold;
+    color: #111;
+    border: none;
+    padding: 12px 30px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  
+  .section.active .submit-btn {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: 1.6s;
+  }
+  
+  .submit-btn:hover {
+    transform: translateY(-3px) !important;
+    box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+  }
+  
+  /* Social Media Links */
+  .social-links {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 30px;
+  }
+  
+  .social-links a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-size: 1.5rem;
+    transition: all 0.3s ease;
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  
+  .section.active .social-links a {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  
+  .section.active .social-links a:nth-child(1) { transition-delay: 1.8s; }
+  .section.active .social-links a:nth-child(2) { transition-delay: 2.0s; }
+  .section.active .social-links a:nth-child(3) { transition-delay: 2.2s; }
+  .section.active .social-links a:nth-child(4) { transition-delay: 2.4s; }
+  .section.active .social-links a:nth-child(5) { transition-delay: 2.6s; }
+  
+  .social-links a:hover {
+    background: gold;
+    color: #111;
+    transform: translateY(-5px) !important;
+  }
+
+  /* Responsive tweaks */
+  @media (max-width:700px) {
+    .container { padding:10px; }
+    .section { padding:16px; }
+    .inspiration { flex-direction:column; gap:8px; text-align:center; }
+    .inspiration img { margin-bottom:6px; }
+    .contact-methods {
+      grid-template-columns: 1fr;
+    }
+    .contact-card {
+      padding: 15px;
+    }
+    .projects-container {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+  <!-- Image Background -->
+  <div class="image-background">
+    <img src="https://i.pinimg.com/736x/7e/28/6f/7e286f762c06fedd923a765b5ec8cd14.jpg" alt="Background Image">
+  </div>
+  
+  <!-- Content Overlay -->
+  <div class="content-overlay">
+    <header>
+      <h1>Portfolio</h1>
+      <nav class="nav-links" role="navigation" aria-label="Main">
+        <a onclick="showSection('about')" id="link-about" class="active">About</a>
+        <a onclick="showSection('skills')" id="link-skills">Skills</a>
+        <a onclick="showSection('projects')" id="link-projects">Projects</a>
+        <a onclick="showSection('contact')" id="link-contact">Contact</a>
+      </nav>
+    </header>
+
+    <div class="container">
+      <!-- ABOUT -->
+      <section id="about" class="section active">
+        <div class="about-center">
+          <img class="profile-img" src="https://i.pinimg.com/736x/02/32/88/023288b7f065da2b76f44965e9bf01b0.jpg">
+          <h2><b>Muhammad Zakcy</b></h2>
+          <p>gua bocah yg suka ngoding, belajar hal baru, trading bahkan editing Suka belajar keuangan.gua kelas 9 dan sekolah di SMPN 4 KERTOSONO.BTW Gua fans Manchester United dan Scuderia Ferrari garis keras.</p>
+        </div>
+
+        <!-- NEW: Centered title for inspirations section -->
+        <h3 class="section-title-centered">#Figures Who Inspire Me</h3>
+        
+        <div class="inspirations-slider">
+          <div class="inspirations-container">
+            <div class="inspiration-card">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/4/4a/Karl_Marx_001_%28rotated%29.jpg" alt="Karl Marx">
+              <b>Karl Marx</b>
+              <p>"The production of too many useful things results in too many useless people."</p>
+              <p class="quote-translation">Produksi terlalu banyak hal yang berguna menghasilkan terlalu banyak orang yang tidak berguna.</p>
+            </div>
+            
+            <div class="inspiration-card">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/Bill_Gates_2018.jpg/440px-Bill_Gates_2018.jpg" alt="Bill Gates">
+              <b>Bill Gates</b>
+              <p>"Your most unhappy customers are your greatest source of learning."</p>
+              <p class="quote-translation">Pelanggan Anda yang paling tidak puas adalah sumber pembelajaran terbesar Anda.</p>
+            </div>
+            
+            <div class="inspiration-card">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/d/d4/Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_%28cropped%29.jpg" alt="Warren Buffett">
+              <b>Warren Buffett</b>
+              <p>"Price is what you pay. Value is what you get."</p>
+              <p class="quote-translation">Harga adalah apa yang Anda bayar. Nilai adalah apa yang Anda dapatkan.</p>
+            </div>
+            
+            <div class="inspiration-card">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/9/9e/Enzo_Ferrari_-_Wheel_of_a_racing_car.jpg" alt="Enzo Ferrari">
+              <b>Enzo Ferrari</b>
+              <p>"I have created in my mind a car that does not exist and I have dreamed of seeing it come to life."</p>
+              <p class="quote-translation">Saya telah menciptakan dalam pikiran saya sebuah mobil yang tidak ada dan saya bermimpi melihatnya menjadi kenyataan.</p>
+            </div>
+            
+            <div class="inspiration-card">
+              <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRUB0ys2T1iRAZqKW3V9S7cumTSG4jXQOTp5Kz5j-OCXcm0aUdyPyuuqO_&s=10" alt="Jalaluddin Rumi">
+              <b>rizky aditama</b>
+              <p>"Knowledge is simple, but it is complicated so it can be sold."</p>
+              <p class="quote-translation">Ilmu itu simple, tapi diperumit agar bisa dijual.</p>
+            </div>
+            
+            <div class="inspiration-card">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/B._J._Habibie%2C_President_of_Indonesia_portrait.jpg">
+              <b>BJ Habibie</b>
+              <p>"Without love, intelligence is dangerous; without intelligence, love is not enough."</p>
+              <p class="quote-translation">Tanpa cinta, kecerdasan berbahaya; tanpa kecerdasan, cinta tidak cukup.</p>
+            </div>
+            
+            <div class="inspiration-card">
+              <img src="https://upload.wikimedia.org/wikipedia/commons/5/59/Alexander_and_Bucephalus_-_Battle_of_Issus_mosaic_-_Museo_Archeologico_Nazionale_-_Naples_BW.jpg" alt="Alexander the Great">
+              <b>Alexander the Great</b>
+              <p>"There is nothing impossible to him who will try."</p>
+              <p class="quote-translation">Tidak ada yang mustahil bagi mereka yang mau mencoba.</p>
+            </div>
+          </div>
+          
+          <div class="slider-nav">
+            <div class="slider-dot active" onclick="goToSlide(0)"></div>
+            <div class="slider-dot" onclick="goToSlide(1)"></div>
+            <div class="slider-dot" onclick="goToSlide(2)"></div>
+            <div class="slider-dot" onclick="goToSlide(3)"></div>
+            <div class="slider-dot" onclick="goToSlide(4)"></div>
+            <div class="slider-dot" onclick="goToSlide(5)"></div>
+            <div class="slider-dot" onclick="goToSlide(6)"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SKILLS -->
+      <section id="skills" class="section">
+        <h2 style="text-align:center; margin-bottom:8px; color: #fff;">My Skills</h2>
+        <div class="skills-container">
+          <div class="skill-card">
+            <img src="https://cdn-icons-png.flaticon.com/512/2721/2721297.png" alt="Trading">
+            <h3>Trading</h3>
+            <p>Mampu membaca pergerakan pasar crypto,forex,serta saham dengan analisa teknikal dan fundamental.</p>
+          </div>
+          <div class="skill-card">
+            <img src="https://cdn-icons-png.flaticon.com/512/2920/2920277.png" alt="Ngoding">
+            <h3>coding</h3>
+            <p>Berpengalaman bikin website dengan HTML, CSS, JavaScript.</p>
+          </div>
+          <div class="skill-card">
+            <img src="https://cdn-icons-png.flaticon.com/128/9582/9582436.png" alt="Ngedit">
+            <h3>editing</h3>
+            <p>Ahli menggunakan capcut & alight motion untuk desain dan editing video yang kreatif.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section id="projects" class="section">
+        <h2 style="text-align:center; margin-bottom:20px; color: #fff;">My Projects</h2>
+        <div class="projects-container">
+          <div class="project-card">
+            <div class="project-image">
+              <img src="https://images.unsplash.com/photo-1620288627223-53302f4e8c74?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Trading Dashboard">
+            </div>
+            <div class="project-content">
+              <h3 class="project-title">Crypto Trading Dashboard</h3>
+              <p class="project-description">Dashboard analisis crypto dengan indikator teknikal custom untuk memprediksi pergerakan harga Bitcoin dan altcoin lainnya.</p>
+              <div class="project-skills">
+                <span class="project-skill">Trading</span>
+                <span class="project-skill">Technical Analysis</span>
+              </div>
+              <span class="project-status status-finished">Finished</span>
+            </div>
+          </div>
+          
+          <div class="project-card">
+            <div class="project-image">
+              <img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Portfolio Website">
+            </div>
+            <div class="project-content">
+              <h3 class="project-title">Personal Portfolio Website</h3>
+              <p class="project-description">Website portfolio responsive dengan animasi modern yang menampilkan skill dan project saya.</p>
+              <div class="project-skills">
+                <span class="project-skill">HTML</span>
+                <span class="project-skill">CSS</span>
+                <span class="project-skill">JavaScript</span>
+              </div>
+              <span class="project-status status-finished">Finished</span>
+            </div>
+          </div>
+          
+          <div class="project-card">
+            <div class="project-image">
+              <img src="https://images.unsplash.com/photo-1579389083078-4e7018379f7e?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60" alt="Video Editing Project">
+            </div>
+            <div class="project-content">
+              <h3 class="project-title">Sports Highlight Reels</h3>
+              <p class="project-description">Koleksi video highlight Manchester United dengan efek motion graphic dan transisi kreatif.</p>
+              <div class="project-skills">
+                <span class="project-skill">Video Editing</span>
+                <span class="project-skill">Motion Graphics</span>
+              </div>
+              <span class="project-status status-finished">Finished</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONTACT - Enhanced Section -->
+      <section id="contact" class="section">
+        <div class="contact-container">
+          <div class="contact-header">
+            <h2>Get In Touch</h2>
+            <p>Feel free to reach out for collaborations, questions, or just to say hello!</p>
+          </div>
+          
+          <div class="contact-methods">
+            <div class="contact-card">
+              <div class="contact-icon">
+                <i class="fas fa-envelope"></i>
+              </div>
+              <h3>Email Me</h3>
+              <a href="mailto:zex@example.com">zakhiakbar07@gmail.com</a>
+            </div>
+            
+            <div class="contact-card">
+              <div class="contact-icon">
+                <i class="fas fa-phone-alt"></i>
+              </div>
+              <h3>Call Me</h3>
+              <a href="tel:+6287714007886">+62 877-1400-7885</a>
+            </div>
+            
+            <div class="contact-card">
+              <div class="contact-icon">
+                <i class="fas fa-map-marker-alt"></i>
+              </div>
+              <h3>Location</h3>
+              <p>NGANJUK, Indonesia</p>
+            </div>
+            
+            <div class="contact-card">
+              <div class="contact-icon">
+                <i class="fas fa-clock"></i>
+              </div>
+              <h3>Availability</h3>
+              <p>Sat-Sun: 6AM - 10PM</p>
+            </div>
+          </div>
+          <form action="https://formspree.io/f/xrbljqqk" method="POST" class="contact-form">
+            <div class="form-group">
+              <label for="name">Nama Anda</label>
+              <input type="text" id="name" name="name" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="email">Email Anda</label>
+              <input type="email" id="email" name="email" required>
+            </div>
+            
+            <div class="form-group">
+              <label for="message">Pesan Anda</label>
+              <textarea id="message" name="message" required></textarea>
+            </div>
+            
+            <button type="submit" class="submit-btn">Kirim Pesan</button>
+          </form>
+          
+          <div class="social-links">
+            <a href="https://www.instagram.com/zex_akb?igsh=MWJqZm1ubjYxdHpzdA==" target="_blank" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://x.com/Zakcy_Akbar?t=p6N55AbzNUiIKhEw2cWRtA&s=09" target="_blank" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="https://github.com/Zex06" target="_blank" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="https://www.facebook.com/share/1EN4mKcKhA/" target="_blank" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://tiktok.com/@muhammad_zex" target="_blank" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+<script>
+  function showSection(id){
+    // Hide all sections first
+    document.querySelectorAll('.section').forEach(s => {
+      s.classList.remove('active');
+    });
+    
+    // Remove active class from all nav links
+    document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+    
+    // Show the selected section
+    const section = document.getElementById(id);
+    section.classList.add('active');
+    
+    // Add active class to the clicked nav link
+    document.getElementById('link-' + id).classList.add('active');
+    
+    // Scroll to top smoothly
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
+    });
+  }
+
+  // Contact form handling
+  const contactForm = document.querySelector('.contact-form');
+  if(contactForm) {
+    contactForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      // Get form values
+      const name = document.getElementById('name').value;
+      const email = document.getElementById('email').value;
+      const message = document.getElementById('message').value;
+      
+      // Here you would typically send the data to a server
+      console.log('Form submitted:', { name, email, message });
+      
+      // Show success message
+      alert('Thank you for your message! I will get back to you soon.');
+      
+      // Reset form
+      this.reset();
+    });
+  }
+
+  // Inspirations Slider
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.inspiration-card');
+  const dots = document.querySelectorAll('.slider-dot');
+  const slider = document.querySelector('.inspirations-container');
+  const totalSlides = slides.length;
+
+  function updateSlider() {
+    slider.style.transform = `translateX(-${currentSlide * 100}%)`;
+    
+    // Update dots
+    dots.forEach((dot, index) => {
+      dot.classList.toggle('active', index === currentSlide);
+    });
+  }
+
+  function moveSlide(direction) {
+    currentSlide += direction;
+    
+    // Wrap around if at ends
+    if (currentSlide < 0) {
+      currentSlide = totalSlides - 1;
+    } else if (currentSlide >= totalSlides) {
+      currentSlide = 0;
+    }
+    
+    updateSlider();
+  }
+
+  function goToSlide(index) {
+    currentSlide = index;
+    updateSlider();
+  }
+
+  // Auto slide every 5 seconds
+  setInterval(() => {
+    moveSlide(1);
+  }, 5000);
+
+  // Add keyboard navigation
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') {
+      moveSlide(-1);
+    } else if (e.key === 'ArrowRight') {
+      moveSlide(1);
+    }
+  });
+
+  // Add touch swipe support
+  let touchStartX = 0;
+  let touchEndX = 0;
+  
+  const sliderContainer = document.querySelector('.inspirations-slider');
+  
+  sliderContainer.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, false);
+  
+  sliderContainer.addEventListener('touchend', e => {
+    touchEndX = e.changedTouches[0].screenX;
+    handleSwipe();
+  }, false);
+  
+  function handleSwipe() {
+    if (touchEndX < touchStartX) {
+      moveSlide(1); // Swipe left
+    }
+    if (touchEndX > touchStartX) {
+      moveSlide(-1); // Swipe right
+    }
+  }
+</script>
+</body>
+</html>
